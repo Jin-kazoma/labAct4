@@ -276,13 +276,30 @@ app.post("/api/broadcast", authenticateToken, isAdmin, async (req, res) => {
   res.status(201).json(rows[0]);
 });
 
+// extra points
+app.get('/api/announcements', authenticateToken, isAdmin, async (req, res) => {
+  const [rows] = await pool.execute('SELECT * FROM announcements ORDER BY id DESC');
+  res.json(rows);
+});
+
+app.delete('/api/announcements/:id', authenticateToken, isAdmin, async (req, res) => {
+  const [result] = await pool.execute('DELETE FROM announcements WHERE id = ?', [req.params.id]);
+  if (result.affectedRows === 0) {
+    return res.status(404).json({ error: 'Announcement not found' });
+  }
+
+  await redisPublisher.publish('announcement_deleted', JSON.stringify({ id: Number(req.params.id) }));
+  res.status(204).send();
+});
+
 // --- 8. SOCKET.IO ---
 
 io.on("connection", async (socket) => {
   await redisSubscriber.subscribe("user_login_events", (message) => {
-    socket.emit("user_logged_in", JSON.parse(message));
+    socket.emit("announcement_deleted", JSON.parse(message));
   });
 });
+// socket.emit("user_logged_in", JSON.parse(message));
 
 server.listen(process.env.PORT || 3000, () =>
   console.log(`Server running on port ${process.env.PORT || 3000}`),

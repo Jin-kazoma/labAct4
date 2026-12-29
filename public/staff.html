@@ -1,4 +1,4 @@
-<!doctype html>
+<!-- <!doctype html>
 
 <html lang="en">
   <head>
@@ -12,8 +12,8 @@
   <body>
     <div class="container">
       <div class="header">
-        <h1>User Dashboard</h1>
-        <!-- Change to Staff Dashboard for staff.html -->
+        <h1>Staff Dashboard</h1>
+        // Change to Staff Dashboard for staff.html
 
         <div>
           <button
@@ -68,4 +68,181 @@
       }
     </script>
   </body>
+</html> -->
+
+
+Staff
+ · HTML
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Staff Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Staff Dashboard</h1>
+            <div>
+                <button class="btn-profile" onclick="window.location.href='/profile.html'">My Profile</button>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </div>
+ 
+        <div class="card">
+            <h2>Announcements from Admin</h2>
+            <ul id="announcementFeed"></ul>
+        </div>
+    </div>
+
+     <script src="/socket.io/socket.io.js"></script> 
+
+    <script> 
+
+        const token = localStorage.getItem('token'); 
+
+        const user = JSON.parse(localStorage.getItem('user')); 
+
+        if (!token || user.role !== 'staff') window.location.href = '/login.html'; 
+
+ 
+
+        const feed = document.getElementById('announcementFeed'); 
+
+         
+
+        // 1. AUTOMATIC CUSTOM BROADCAST FOR STAFF 
+
+        if (feed.children[0].textContent === "No announcements yet.") feed.innerHTML = ''; 
+
+         
+
+        const welcomeBroadcast = document.createElement('li'); 
+
+        welcomeBroadcast.className = 'system-broadcast'; 
+
+        welcomeBroadcast.innerHTML = ` 
+
+            <div style="font-size: 16px; margin-bottom: 5px;"><strong>Staff Broadcast</strong></div> 
+
+            Welcome to the Staff Portal, <strong>${user.name}</strong>!  
+
+            <br><small style="color: #475569;">Your elevated privileges are now active.</small> 
+
+        `; 
+
+        feed.prepend(welcomeBroadcast); 
+
+ 
+
+        // 2. LISTEN FOR ADMIN BROADCASTS 
+
+        const socket = io(); 
+
+        socket.on('new_announcement', (data) => { 
+
+            const li = document.createElement('li'); 
+
+            li.textContent = `${data.message}`; 
+
+            feed.prepend(li); 
+
+        }); 
+
+ 
+
+        function logout() { localStorage.clear(); window.location.href = '/login.html'; } 
+
+    </script> 
+
+
+<!-- 
+     <script src="/socket.io/socket.io.js"></script> 
+
+    <script> 
+
+        const token = localStorage.getItem('token'); 
+
+        const user = JSON.parse(localStorage.getItem('user')); 
+
+        if (!token || user.role !== 'staff') window.location.href = '/login.html'; 
+
+ 
+
+        // 1. AUTOMATIC BROADCAST GREETING 
+
+        const feed = document.getElementById('announcementFeed'); 
+
+        if (feed.children[0].textContent === "No announcements yet.") feed.innerHTML = ''; 
+
+         
+
+        const welcomeMsg = document.createElement('li'); 
+
+        welcomeMsg.className = 'system-greeting'; 
+
+        welcomeMsg.innerHTML = `<strong>Welcome, ${user.name}!</strong> You have successfully logged in as Staff.`; 
+
+        feed.prepend(welcomeMsg); 
+
+ 
+
+        // 2. LISTEN FOR ADMIN BROADCASTS 
+
+        const socket = io(); 
+
+        socket.on('new_announcement', (data) => { 
+
+            const li = document.createElement('li'); 
+
+            li.textContent = `${data.message}`; 
+
+            feed.prepend(li); 
+
+        }); 
+
+ 
+
+        function logout() { localStorage.clear(); window.location.href = '/login.html'; } 
+
+    </script> -->
+<!--  
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user'));
+ 
+        if (!token || !user || user.role !== 'staff') window.location.href = '/login.html';
+ 
+        const feed = document.getElementById('announcementFeed');
+ 
+        // Automatic greeting
+        const welcome = document.createElement('li');
+        welcome.className = 'system-broadcast';
+        const title = document.createElement('strong');
+        title.textContent = `Welcome to the Staff Portal, ${user.name}!`;
+        welcome.appendChild(title);
+        feed.appendChild(welcome);
+ 
+        const socket = io();
+ 
+        socket.on('new_announcement', (data) => {
+            const li = document.createElement('li');
+            li.dataset.id = data.id;
+            li.textContent = data.message;
+            feed.prepend(li);
+        });
+ 
+        socket.on('announcement_deleted', ({ id }) => {
+            feed.querySelector(`li[data-id="${id}"]`)?.remove();
+        });
+ 
+        function logout() {
+            localStorage.clear();
+            window.location.href = '/login.html';
+        }
+    </script> -->
+</body>
 </html>
+ 
